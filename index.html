@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>TheGlowUp Project</title>
+ <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+ <style>
+ :root {
+ --primary-warm: #FF7E67;
+ --primary-dark: #2D2321;
+ --accent-glow: #FFD269;
+ --bg-light: #FFF9F6;
+ --text-main: #4A3E3B;
+ --white: #FFFFFF;
+ --gray-border: #EFE6E2;
+ --stock-green: #2ecc71;
+ --stock-red: #e74c3c;
+ }
+
+ * { margin: 0; padding: 0; box-sizing: border-box; }
+
+ body {
+ font-family: 'Plus Jakarta Sans', sans-serif;
+ background-color: var(--bg-light);
+ color: var(--text-main);
+ line-height: 1.6;
+ }
+
+ h1, h2, h3, h4 {
+ font-family: 'Playfair Display', serif;
+ color: var(--primary-dark);
+ font-weight: 600;
+ }
+
+ /* --- Header Navigation --- */
+ header {
+ background-color: rgba(255, 249, 246, 0.95);
+ position: sticky;
+ top: 0;
+ z-index: 1000;
+ padding: 20px 5%;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ border-bottom: 1px solid rgba(255, 126, 103, 0.1);
+ backdrop-filter: blur(10px);
+ }
+
+ .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); text-decoration: none; cursor: pointer; }
+ .logo span { color: var(--primary-warm); }
+
+ nav { display: flex; align-items: center; gap: 30px; }
+ nav a { text-decoration: none; color: var(--primary-dark); font-weight: 600; transition: color 0.3s; cursor: pointer; }
+ nav a:hover { color: var(--primary-warm); }
+
+ .cart-nav-btn {
+ background: var(--primary-dark);
+ color: var(--white);
+ padding: 10px 20px;
+ border-radius: 50px;
+ font-weight: 700;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ border: none;
+ cursor: pointer;
+ transition: transform 0.2s;
+ }
+ .cart-nav-btn:hover { transform: scale(1.05); }
+ .cart-count { background: var(--primary-warm); padding: 2px 8px; border-radius: 50px; font-size: 0.85rem; }
+
+ /* --- Page View Dynamic Toggling --- */
+ .page-view { display: none; }
+ .page-view.active { display: block; }
+
+ /* --- Global Grid Elements --- */
+ .grid-section { padding: 60px 5%; }
+ .section-title { font-size: 2.5rem; margin-bottom: 10px; text-align: center; }
+ .section-subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.1rem; }
+
+ .product-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+ gap: 35px;
+ max-width: 1200px;
+ margin: 0 auto;
+ }
+
+ /* --- Modern Scientific Card Layout --- */
+ .catalog-card {
+ background: var(--white);
+ border-radius: 24px;
+ padding: 30px;
+ box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+ border: 1px solid var(--gray-border);
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ position: relative;
+ }
+
+ .catalog-card.featured {
+ border: 2px solid var(--primary-warm);
+ }
+
+ .card-tag {
+ position: absolute;
+ top: -12px;
+ right: 25px;
+ background: var(--accent-glow);
+ color: var(--primary-dark);
+ font-weight: 700;
+ padding: 4px 14px;
+ border-radius: 50px;
+ font-size: 0.75rem;
+ text-transform: uppercase;
+ }
+
+ .meta-stat-row {
+ display: flex;
+ justify-content: space-between;
+ font-size: 0.75rem;
+ color: #8C7E7A;
+ margin-bottom: 12px;
+ background: var(--bg-light);
+ padding: 6px 12px;
+ border-radius: 8px;
+ }
+
+ .prod-title { font-size: 1.6rem; margin-bottom: 2px; color: var(--primary-dark); }
+ .prod-sub { font-size: 0.9rem; color: var(--primary-warm); font-weight: 700; margin-bottom: 15px; }
+
+ /* Tech Details Box */
+ .tech-spec-box {
+ background: var(--bg-light);
+ padding: 15px;
+ border-radius: 14px;
+ margin-bottom: 15px;
+ font-size: 0.85rem;
+ }
+ .tech-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+ .tech-label { font-weight: 600; color: #7A6A66; }
+ .tech-val { font-family: monospace; color: var(--primary-dark); font-weight: 600; }
+
+ .stock-indicator { font-weight: 700; }
+ .stock-in { color: var(--stock-green); }
+ .stock-out { color: var(--stock-red); }
+
+ /* Tiered Pricing Tier Styling */
+ .tier-pricing-box {
+ border-top: 1px dashed var(--gray-border);
+ border-bottom: 1px dashed var(--gray-border);
+ padding: 15px 0;
+ margin-bottom: 20px;
+ }
+ .tier-line {
+ display: flex;
+ justify-content: space-between;
+ font-size: 0.9rem;
+ margin-bottom: 4px;
+ }
+ .tier-line.base-price {
+ font-size: 1.4rem;
+ font-weight: 800;
+ color: var(--primary-dark);
+ margin-bottom: 8px;
+ }
+
+ /* Cart Selection Dropdown Controls */
+ .purchase-control-block {
+ display: flex;
+ gap: 10px;
+ margin-top: auto;
+ }
+ .qty-dropdown, .type-dropdown {
+ padding: 12px;
+ border: 1px solid var(--gray-border);
+ border-radius: 50px;
+ background: var(--bg-light);
+ font-family: inherit;
+ font-weight: 600;
+ outline: none;
+ }
+ .qty-dropdown { width: 85px; text-align: center; }
+ .type-dropdown { flex: 1; }
+
+ .btn-add-cart {
+ flex: 1;
+ background-color: var(--primary-warm);
+ color: var(--white);
+ border: none;
+ padding: 14px;
+ font-weight: 700;
+ border-radius: 50px;
+ cursor: pointer;
+ transition: background 0.2s, opacity 0.2s;
+ font-size: 0.95rem;
+ }
+ .btn-add-cart:hover { background-color: #e56750; }
+ .btn-add-cart:disabled { background-color: #A39693; cursor: not-allowed; opacity: 0.6; }
+
+ /* --- Policy Page Structure --- */
+ .policy-container { max-width: 800px; margin: 0 auto; background: var(--white); padding: 40px; border-radius: 24px; border: 1px solid var(--gray-border); }
+ .policy-block { margin-bottom: 30px; }
+ .policy-block h3 { margin-bottom: 10px; font-size: 1.4rem; }
+ .policy-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+ .policy-table th, .policy-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--gray-border); }
+ .policy-table th { background: var(--bg-light); font-weight: 700; }
+
+ /* --- Realistic Checkout Architecture --- */
+ .checkout-section { padding: 60px 5%; max-width: 1200px; margin: 0 auto; }
+ .checkout-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; margin-top: 30px; }
+ @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } }
+
+ .checkout-box { background: var(--white); padding: 35px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); border: 1px solid var(--gray-border); }
+ .checkout-box.dark-summary { background: var(--primary-dark); color: var(--white); border: none; }
+ .checkout-box h3 { margin-bottom: 20px; font-size: 1.3rem; border-bottom: 2px solid var(--bg-light); padding-bottom: 8px; }
+ .checkout-box.dark-summary h3 { border-bottom: 2px solid #443734; color: var(--white); }
+
+ /* Shipping Selection Radios */
+ .shipping-selector-box {
+ background: var(--bg-light);
+ border-radius: 14px;
+ padding: 5px;
+ margin-bottom: 25px;
+ }
+ .shipping-option {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 15px;
+ border-radius: 10px;
+ cursor: pointer;
+ transition: background 0.2s;
+ margin-bottom: 5px;
+ }
+ .shipping-option:last-child { margin-bottom: 0; }
+ .shipping-option:hover { background: rgba(255, 126, 103, 0.05); }
+ .shipping-option label { display: flex; align-items: center; cursor: pointer; width: 100%; justify-content: space-between;}
+ .shipping-option input[type="radio"] { margin-right: 12px; accent-color: var(--primary-warm); }
+
+ /* Form Controls */
+ .form-group { margin-bottom: 15px; }
+ .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
+ .form-control { width: 100%; padding: 12px 15px; border: 1px solid var(--gray-border); border-radius: 10px; font-family: inherit; }
+ .form-control:focus { outline: 2px solid var(--primary-warm); }
+
+ /* Cart Summary Items */
+ .cart-item-list { max-height: 400px; overflow-y: auto; }
+ .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #443734; }
+ .item-details h4 { color: var(--white); font-size: 1rem; font-family: 'Plus Jakarta Sans', sans-serif; }
+ .item-details p { color: var(--accent-glow); font-size: 0.8rem; font-weight: 700; margin-top: 2px; }
+
+ .remove-btn { background: transparent; color: #A39693; border: 1px solid #443734; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; }
+ .remove-btn:hover { color: var(--primary-warm); border-color: var(--primary-warm); }
+
+ .totals-box { margin-top: 20px; font-size: 1rem; }
+ .total-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: #C4B3AE; }
+ .grand-total { font-size: 1.4rem; font-weight: 800; border-top: 1px solid #443734; padding-top: 15px; margin-top: 10px; color: var(--accent-glow); }
+
+ .btn-checkout-submit { background-color: var(--accent-glow); color: var(--primary-dark); border: none; padding: 16px; font-weight: 800; border-radius: 50px; width: 100%; cursor: pointer; font-size: 1rem; margin-top: 20px; transition: transform 0.2s; }
+ .btn-checkout-submit:hover { transform: scale(1.02); }
+ </style>
+</head>
+<body>
+
+ <!-- Main Navigation Header Bar -->
+ <header>
+ <a onclick="showPage('clinical-fat-loss-treatments')" class="logo">TheGlowUp<span>Project.</span></a>
+ <nav>
+ <a onclick="showPage('clinical-fat-loss-treatments')">Clinical Fat Loss Treatments</a>
+ <a onclick="showPage('peptides')">Peptides</a>
+ <a onclick="showPage('shipping-returns')">Shipping & Returns</a>
+ <button class="cart-nav-btn" onclick="showPage('checkout')">
+ 🛒 Cart Bag <span class="cart-count" id="nav-cart-count">0</span>
+ </button>
+ </nav>
+ </header>
+
+ <!-- Clinical Fat Loss Treatments Section -->
+ <div id="clinical-fat-loss-treatments-page" class="page-view active">
+ <section class="grid-section" style="padding-bottom: 20px;">
+ <h1 class="section-title">Clinical Fat Loss Treatments</h1>
+ <p class="section-subtitle">Premium GLP-1 and GIP metabolic receptors optimized across custom therapeutic titration volumes.</p>
+
+ <div class="product-grid">
+ <!-- Mounjaro Starter -->
+ <div class="catalog-card">
+ <span class="card-tag">Starter Volume</span>
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 746k</span><span>Sold: 285k</span>
+ </div>
+ <h3 class="prod-title" id="title-fat-20">Mounjaro Retatrutide Semagluetide</h3>
+ <p class="prod-sub">Therapeutic Dose Pathway</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Total Concentration:</span><span class="tech-val">20mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock Units Available:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ <div class="tech-line"><span class="tech-label">Research Protocol:</span><span class="tech-val">Clinical Grade</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>One Kit Price:</span><span>£100.00</span></div>
+ <div class="tier-line" style="color: #666; font-size: 0.8rem;">Multi-dose pen format designed for early therapeutic schedule adaptations.</div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="type-dropdown" id="type-fat-20" onchange="updateCardTitle('type-fat-20', 'title-fat-20')">
+ <option value="Mounjaro">Mounjaro</option>
+ <option value="Retatrutide">Retatrutide</option>
+ <option value="Semaglutide">Semaglutide</option>
+ </select>
+ <select class="qty-dropdown" id="qty-fat-20"><option value="1">1</option><option value="2">2</option><option value="5">5</option></select>
+ <button class="btn-add-cart" onclick="addFatLossToCart('20mg Kit', 100.00, 'type-fat-20', 'qty-fat-20')">Add To Cart</button>
+ </div>
+ </div>
+ </div> <!-- Mounjaro Progress -->
+ <div class="catalog-card featured">
+ <span class="card-tag" style="background: var(--primary-warm); color: white;">Most Popular</span>
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 812k</span><span>Sold: 419k</span>
+ </div>
+ <h3 class="prod-title" id="title-fat-20">Mounjaro Retatrutide Semagluetide</h3>
+ <p class="prod-sub">Progress Dose Pathway</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Total Concentration:</span><span class="tech-val">40mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock Units Available:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ <div class="tech-line"><span class="tech-label">Research Protocol:</span><span class="tech-val">Clinical Grade</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>One Kit Price:</span><span>£120.00</span></div>
+ <div class="tier-line" style="color: #666; font-size: 0.8rem;">Optimized for secondary therapeutic adaptation increments.</div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="type-dropdown" id="type-fat-40" onchange="updateCardTitle('type-fat-40', 'title-fat-40')">
+ <option value="Mounjaro">Mounjaro</option>
+ <option value="Retatrutide">Retatrutide</option>
+ <option value="Semaglutide">Semaglutide</option>
+ </select>
+ <select class="qty-dropdown" id="qty-fat-40"><option value="1">1</option><option value="2">2</option><option value="5">5</option></select>
+ <button class="btn-add-cart" onclick="addFatLossToCart('40mg Kit', 120.00, 'type-fat-40', 'qty-fat-40')">Add To Cart</button>
+ </div>
+ </div>
+ </div> <!-- Mounjaro Max -->
+ <div class="catalog-card">
+ <span class="card-tag">Maintenance Volume</span>
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 521k</span><span>Sold: 198k</span>
+ </div>
+ <h3 class="prod-title" id="title-fat-20">Mounjaro Retatrutide Semagluetide</h3>
+ <p class="prod-sub">Max Dose Pathway</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Total Concentration:</span><span class="tech-val">60mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock Units Available:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ <div class="tech-line"><span class="tech-label">Research Protocol:</span><span class="tech-val">Clinical Grade</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>One Kit Price:</span><span>£140.00</span></div>
+ <div class="tier-line" style="color: #666; font-size: 0.8rem;">Intended for advanced baseline maintenance schedules.</div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="type-dropdown" id="type-fat-60" onchange="updateCardTitle('type-fat-60', 'title-fat-60')">
+ <option value="Mounjaro">Mounjaro</option>
+ <option value="Retatrutide">Retatrutide</option>
+ <option value="Semaglutide">Semaglutide</option>
+ </select>
+ <select class="qty-dropdown" id="qty-fat-60"><option value="1">1</option><option value="2">2</option><option value="5">5</option></select>
+ <button class="btn-add-cart" onclick="addFatLossToCart('60mg Kit', 140.00, 'type-fat-60', 'qty-fat-60')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
+ </div>
+
+ <!-- Peptides Section -->
+ <div id="peptides-page" class="page-view">
+ <section class="grid-section" style="text-align: center;">
+ <h2 class="section-title">Peptides</h2>
+ <p style="font-size: 1.1em; margin-bottom: 20px;">Enhance your health and performance with our premium peptides.</p>
+ <div class="product-grid">
+ <!-- BCP 157 5mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">BCP 157 5mg</h3>
+ <p class="prod-sub">£45.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">BCP 157 5mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£45.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-bcp-157-5mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('BCP 157 5mg', 45.00, 'qty-bcp-157-5mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ <!-- TB-500 5mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">TB-500 5mg</h3>
+ <p class="prod-sub">£55.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">TB-500 5mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£55.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-tb-500-5mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('TB-500 5mg', 55.00, 'qty-tb-500-5mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ <!-- IGF-1 LR3 1mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">IGF-1 LR3 1mg</h3>
+ <p class="prod-sub">£80.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">IGF-1 LR3 1mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£80.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-igf-1-lr3-1mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('IGF-1 LR3 1mg', 80.00, 'qty-igf-1-lr3-1mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ <!-- Ipamorelin 2mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">Ipamorelin 2mg</h3>
+ <p class="prod-sub">£30.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">Ipamorelin 2mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£30.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-ipamorelin-2mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('Ipamorelin 2mg', 30.00, 'qty-ipamorelin-2mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ <!-- GHRP6 5mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">GHRP6 5mg</h3>
+ <p class="prod-sub">£35.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">GHRP6 5mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£35.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-ghrp6-5mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('GHRP6 5mg', 35.00, 'qty-ghrp6-5mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ <!-- CJC-1295 5mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">CJC-1295 5mg</h3>
+ <p class="prod-sub">£40.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">CJC-1295 5mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£40.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-cjc-1295-5mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('CJC-1295 5mg', 40.00, 'qty-cjc-1295-5mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ <!-- GHKCU 50mg -->
+ <div class="catalog-card">
+ <div>
+ <div class="meta-stat-row">
+ <span>Views: 10,000</span><span>Sold: 1,000</span>
+ </div>
+ <h3 class="prod-title">GHKCU 50mg</h3>
+ <p class="prod-sub">£50.00</p>
+ <div class="tech-spec-box">
+ <div class="tech-line"><span class="tech-label">Model:</span><span class="tech-val">GHKCU 50mg</span></div>
+ <div class="tech-line"><span class="tech-label">Stock:</span><span class="tech-val stock-indicator stock-in">In Stock</span></div>
+ </div>
+ </div>
+ <div>
+ <div class="tier-pricing-box">
+ <div class="tier-line base-price"><span>Price:</span><span>£50.00</span></div>
+ </div>
+ <div class="purchase-control-block">
+ <select class="qty-dropdown" id="qty-ghkcu-50mg">
+ <option value="1">1</option>
+ <option value="5">5</option>
+ <option value="10">10</option>
+ <option value="25">25</option>
+ </select>
+ <button class="btn-add-cart" onclick="addPeptideToCart('GHKCU 50mg', 50.00, 'qty-ghkcu-50mg')">Add To Cart</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
+ </div>
+
+ <!-- Shipping & Returns Section -->
+ <div id="shipping-returns-page" class="page-view">
+ <div class="policy-container">
+ <div class="policy-block">
+ <h3>Shipping & Returns</h3>
+ <p>We offer two shipping options: Standard (3-5 working days) and Express (1-2 working days). Standard shipping is £10, and Express is £15. All orders are shipped discreetly and securely. We offer a 14-day return policy for unopened and unused products. Please contact us for return instructions.</p>
+ <table class="policy-table">
+ <tr>
+ <th>Shipping Method</th>
+ <th>Price</th>
+ <th>Estimated Delivery Time</th>
+ </tr>
+ <tr>
+ <td>Standard (3-5 working days)</td>
+ <td>£10.00</td>
+ <td>3-5 working days</td>
+ </tr>
+ <tr>
+ <td>Express (1-2 working days)</td>
+ <td>£15.00</td>
+ <td>1-2 working days</td>
+ </tr>
+ </table>
+ </div>
+ <div class="policy-block">
+ <h3>Returns & Refunds</h3>
+ <p>We offer a 14-day return policy for unopened and unused products. Please contact us for return instructions. Refunds will be processed within 5-7 business days after we receive the returned items. Please note that shipping costs are non-refundable.</p>
+ </div>
+ </div>
+ </div>
+
+ <!-- Checkout Section -->
+ <div id="checkout-page" class="page-view">
+ <section class="checkout-section">
+ <div class="checkout-layout">
+ <div>
+ <div class="checkout-box">
+ <h3>Customer Information</h3>
+ <p class="note">The cart can take a minute to adjust, please try refreshing the page to make sure its accurate before checkout.</p>
+ <div class="form-group">
+ <label for="customer-name">Full Name</label>
+ <input type="text" id="customer-name" class="form-control" required>
+ </div>
+ <div class="form-group">
+ <label for="customer-email">Email Address</label>
+ <input type="email" id="customer-email" class="form-control" required>
+ </div>
+ <div class="form-group">
+ <label for="shipping-address">Street Address</label>
+ <input type="text" id="shipping-address" class="form-control" required>
+ </div>
+ <div class="form-group">
+ <label for="shipping-city">City</label>
+ <input type="text" id="shipping-city" class="form-control" required>
+ </div>
+ <div class="form-group">
+ <label for="shipping-postcode">Postcode</label>
+ <input type="text" id="shipping-postcode" class="form-control" required>
+ </div>
+ <div class="form-group">
+ <label>Shipping Method</label>
+ <div class="shipping-selector-box">
+ <div class="shipping-option">
+ <input type="radio" id="shipping-standard" name="shipping-method" value="10.00" checked>
+ <label for="shipping-standard">3 Working Days Tracked (£10.00)</label>
+ </div>
+ <div class="shipping-option">
+ <input type="radio" id="shipping-express" name="shipping-method" value="15.00">
+ <label for="shipping-express">Next-Day Express Delivery (£15.00)</label>
+ </div>
+ </div>
+ </div>
+ <p>You will receive an email within 2 hours to arrange your payment method. This will include the wallet address. We recommend buying Monero from an exchange to protect yourself against fraudulent activity.</p>
+ </div>
+ </div>
+ <div>
+ <div class="checkout-box dark-summary">
+ <h3>Your Order</h3>
+ <div class="cart-item-list" id="cart-item-list">
+ <!-- Cart items will be added here dynamically -->
+ </div>
+ <div class="totals-box">
+ <div class="total-row" id="subtotal-row"><span>Subtotal</span><span id="subtotal">£0.00</span></div>
+ <div class="total-row" id="shipping-row"><span>Shipping</span><span id="shipping">£0.00</span></div>
+ <div class="total-row" id="discount-row"><span>Discount (10%)</span><span id="discount">£0.00</span></div>
+ <div class="grand-total" id="grand-total">£0.00</div>
+ </div>
+ <button class="btn-checkout-submit" onclick="checkout()">Place Order</button>
+ </div>
+ </div>
+ </div>
+ </section>
+ </div>
+
+ <script>
+ // JavaScript functions from website1.html
+ function showPage(pageId) {
+ document.querySelectorAll('.page-view').forEach(page => {
+ page.classList.remove('active');
+ });
+ document.getElementById(pageId + '-page').classList.add('active');
+ }
+
+ function updateCardTitle(typeId, titleId) {
+ const typeDropdown = document.getElementById(typeId);
+ const selectedType = typeDropdown.options[typeDropdown.selectedIndex].value;
+ document.getElementById(titleId).textContent = selectedType;
+ }
+
+ function addFatLossToCart(name, price, typeId, qtyId) {
+ const typeDropdown = document.getElementById(typeId);
+ const selectedType = typeDropdown.options[typeDropdown.selectedIndex].value;
+ const quantity = document.getElementById(qtyId).value;
+ addToCart(selectedType + ' ' + name, price, quantity);
+ updateCartCount();
+ }
+
+ function addPeptideToCart(name, price, qtyId) {
+ const quantity = parseInt(document.getElementById(qtyId).value);
+ addToCart(name, price, quantity);
+ updateCartCount();
+ }
+
+ function addToCart(name, price, quantity) {
+ const cart = JSON.parse(localStorage.getItem('cart')) || [];
+ cart.push({ name, price, quantity });
+ localStorage.setItem('cart', JSON.stringify(cart));
+ }
+
+ function updateCartCount() {
+ const cart = JSON.parse(localStorage.getItem('cart')) || [];
+ const count = cart.reduce((acc, item) => acc + parseInt(item.quantity), 0);
+ document.getElementById('nav-cart-count').textContent = count;
+ }
+
+ function removeFromCart(index) {
+ const cart = JSON.parse(localStorage.getItem('cart')) || [];
+ cart.splice(index, 1);
+ localStorage.setItem('cart', JSON.stringify(cart));
+ updateCartCount();
+ updateCartSummary();
+ }
+
+ function updateCartSummary() {
+ const cart = JSON.parse(localStorage.getItem('cart')) || [];
+ const cartItemList = document.getElementById('cart-item-list');
+ cartItemList.innerHTML = '';
+ let subtotal = 0;
+ let shipping = 0;
+
+ cart.forEach((item, index) => {
+ const itemTotal = item.price * parseInt(item.quantity);
+ subtotal += itemTotal;
+ const itemDiv = document.createElement('div');
+ itemDiv.className = 'cart-item';
+ itemDiv.innerHTML = `
+ <div class="item-details">
+ <h4>${item.name}</h4>
+ <p>£${item.price.toFixed(2)} each | Quantity: ${item.quantity}</p>
+ </div>
+ <div>
+ <p>£${itemTotal.toFixed(2)}</p>
+ <button class="remove-btn" onclick="removeFromCart(${index})">Remove</button>
+ </div>
+ `;
+ cartItemList.appendChild(itemDiv);
+ });
+
+ const shippingMethod = document.querySelector('input[name="shipping-method"]:checked');
+ if (shippingMethod) {
+ shipping = parseFloat(shippingMethod.value);
+ }
+
+ const discount = subtotal * 0.1;
+ const grandTotal = subtotal - discount + shipping;
+
+ document.getElementById('subtotal').textContent = `£${subtotal.toFixed(2)}`;
+ document.getElementById('shipping').textContent = `£${shipping.toFixed(2)}`;
+ document.getElementById('discount').textContent = `£${discount.toFixed(2)}`;
+ document.getElementById('grand-total').textContent = `£${grandTotal.toFixed(2)}`;
+ }
+
+ window.onload = function() {
+ updateCartCount();
+ updateCartSummary();
+ };
+
+ function checkout() {
+ const customerName = document.getElementById('customer-name').value;
+ const customerEmail = document.getElementById('customer-email').value;
+ const shippingAddress = document.getElementById('shipping-address').value;
+ const shippingCity = document.getElementById('shipping-city').value;
+ const shippingPostcode = document.getElementById('shipping-postcode').value;
+
+ if (!customerName || !customerEmail || !shippingAddress || !shippingCity || !shippingPostcode) {
+ alert('Please fill in all required fields.');
+ return;
+ }
+
+ const orderDetails = {
+ name: customerName,
+ email: customerEmail,
+ address: shippingAddress,
+ city: shippingCity,
+ postcode: shippingPostcode,
+ items: JSON.parse(localStorage.getItem('cart')) || [],
+ total: parseFloat(document.getElementById('grand-total').textContent.replace('£', '')),
+ shipping: document.getElementById('shipping').textContent
+ };
+
+ fetch('/api/checkout', {
+ method: 'POST',
+ headers: {
+ 'Content-Type': 'application/json'
+ },
+ body: JSON.stringify(orderDetails)
+ })
+ .then(response => {
+ if (!response.ok) {
+ throw new Error('Network response was not ok');
+ }
+ return response.json();
+ })
+ .then(data => {
+ if (data.success) {
+ sendEmail(customerName, customerEmail, shippingAddress, shippingCity, shippingPostcode, JSON.parse(localStorage.getItem('cart')) || [], parseFloat(document.getElementById('grand-total').textContent.replace('£', '')), document.getElementById('shipping').textContent);
+ alert('Thank you for your purchase! Your order has been processed and a 10% discount has been saved. You will receive an email with your payment details within 2 hours.');
+ localStorage.removeItem('cart');
+ updateCartCount();
+ updateCartSummary();
+ } else {
+ alert('There was an error processing your order. Please try again later.');
+ }
+ })
+ .catch(error => {
+ console.error('Error:', error);
+ alert('There was an error processing your order. Please try again later.');
+ });
+ }
+
+ function sendEmail(customerName, customerEmail, shippingAddress, shippingCity, shippingPostcode, items, total, shipping) {
+ const emailBody = `
+ <h1>New Order Received</h1>
+ <p><strong>Customer Name:</strong> ${customerName}</p>
+ <p><strong>Email:</strong> ${customerEmail}</p>
+ <p><strong>Shipping Address:</strong> ${shippingAddress}, ${shippingCity}, ${shippingPostcode}</p>
+ <h2>Order Details</h2>
+ <ul>
+ ${items.map(item => `<li><strong>${item.name}</strong> - £${item.price} each - Quantity: ${item.quantity}</li>`).join('')}
+ </ul>
+ <p><strong>Subtotal:</strong> £${total.toFixed(2)}</p>
+ <p><strong>Shipping:</strong> £${shipping.replace('£', '')}</p>
+ <p><strong>Discount (10%):</strong> £${(total * 0.1).toFixed(2)}</p>
+ <p><strong>Grand Total:</strong> £${(total - (total * 0.1) + parseFloat(shipping.replace('£', ''))).toFixed(2)}</p>
+ `;
+
+ const emailSubject = `New Order from ${customerName}`;
+ const emailTo = 'TheGlowUpProject@proton.me';
+
+ const mailtoLink = `mailto:${emailTo}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+
+ window.location.href = mailtoLink;
+ }
+ </script>
+</body>
+</html>
